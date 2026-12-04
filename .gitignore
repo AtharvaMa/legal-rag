@@ -35,3 +35,10 @@ qdrant_storage/
 
 # Logs
 *.log
+# Large corpus & local Qdrant vector databases
+data/extracted/
+data/cleaned/
+data/chunks/
+data/qdrant_db/
+data/qdrant_db_backup/
+*.sqlite

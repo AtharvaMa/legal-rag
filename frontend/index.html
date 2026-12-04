@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legal RAG System - Indian Legal Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #1a237e;
+      --secondary-color: #283593;
+      --accent-color: #ff6f00;
+      --success-color: #2e7d32;
+      --error-color: #c62828;
+      --text-primary: #212121;
+      --text-secondary: #616161;
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --border-color: #e0e0e0;
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      color: white;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .tagline {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Main Card */
+    .main-card {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin-top: 2rem;
+    }
+
+    /* Search Section */
+    .search-section {
+      padding: 2.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    button {
+      padding: 0.875rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 2px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-primary);
+      border-color: var(--text-secondary);
+    }
+
+    /* Status Message */
+    .status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status.active {
+      display: block;
+    }
+
+    .status.loading {
+      background: #e3f2fd;
+      color: #1565c0;
+      border-left: 4px solid #1565c0;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: var(--success-color);
+      border-left: 4px solid var(--success-color);
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: var(--error-color);
+      border-left: 4px solid var(--error-color);
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(21, 101, 192, 0.3);
+      border-top-color: #1565c0;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Results Section */
+    .results-section {
+      padding: 2.5rem;
+      background: var(--bg-primary);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .results-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .results-meta {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .answer-box {
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .answer-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+    }
+
+    #answer {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Markdown formatting for answer */
+    #answer h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--primary-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    #answer h2:first-child {
+      margin-top: 0;
+    }
+
+    #answer h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      color: var(--secondary-color);
+    }
+
+    #answer p {
+      margin-bottom: 1rem;
+    }
+
+    #answer ul, #answer ol {
+      margin: 0.75rem 0;
+      padding-left: 1.5rem;
+    }
+
+    #answer li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+    }
+
+    #answer strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    #answer code {
+      background: var(--bg-primary);
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 1rem;
+      opacity: 0.3;
+    }
+
+    /* Sources Section */
+    .sources-section {
+      margin-top: 2rem;
+    }
+
+    .sources-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .source-card {
+      background: white;
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+      border-left: 3px solid var(--accent-color);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .source-card:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .source-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .source-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 1rem;
+      flex: 1;
+    }
+
+    .source-score {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .source-meta {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .source-meta strong {
+      color: var(--text-primary);
+    }
+
+    /* Examples Section */
+    .examples-section {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .examples-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 1rem;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .example-chip {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .example-chip:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: white;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .logo {
+        font-size: 2rem;
+      }
+
+      .search-section,
+      .results-section {
+        padding: 1.5rem;
+      }
+
+      .button-group {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">⚖️ Legal RAG</div>
+      <div class="tagline">Indian Legal Research Assistant</div>
+      <div class="subtitle">AI-powered search across Indian statutes and case law with cited sources</div>
+    </header>
+
+    <div class="examples-section">
+      <div class="examples-title">💡 Try these example questions:</div>
+      <div class="example-chips">
+        <div class="example-chip" onclick="fillExample('What are the consequences for a drink and drive offense in India?')">
+          Drink & Drive Offense
+        </div>
+        <div class="example-chip" onclick="fillExample('What is Section 304A of IPC about?')">
+          Section 304A IPC
+        </div>
+        <div class="example-chip" onclick="fillExample('What is the standard of proof for criminal negligence?')">
+          Criminal Negligence
+        </div>
+        <div class="example-chip" onclick="fillExample('What are the rights of an accused person during arrest?')">
+          Rights During Arrest
+        </div>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <!-- Search Section -->
+      <div class="search-section">
+        <form id="ask-form">
+          <div class="form-group">
+            <label for="query">🔍 Ask your legal question</label>
+            <textarea
+              id="query"
+              placeholder="Example: What are the consequences for a drink and drive offense in India?"
+              required
+            ></textarea>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn-primary" id="submit-btn">
+              Search Legal Corpus
+            </button>
+            <button type="button" class="btn-secondary" id="clear-btn" onclick="clearResults()">
+              Clear
+            </button>
+          </div>
+
+          <div id="status" class="status"></div>
+        </form>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section">
+        <div id="results-container">
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p>Your answer with cited sources will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Built with FastAPI, Qdrant, BAAI/bge-m3, and Google Gemini</p>
+      <p style="margin-top: 0.5rem; opacity: 0.7;">© 2026 Legal RAG System</p>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('ask-form');
+    const query = document.getElementById('query');
+    const submitBtn = document.getElementById('submit-btn');
+    const status = document.getElementById('status');
+    const resultsContainer = document.getElementById('results-container');
+
+    // Detect API base URL
+    const apiBase = window.location.port === '5500' || window.location.port === '5501'
+      ? 'http://127.0.0.1:8000'
+      : '';
+
+    // Fill example question
+    function fillExample(text) {
+      query.value = text;
+      query.focus();
+    }
+
+    // Clear results
+    function clearResults() {
+      query.value = '';
+      resultsContainer.innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <p>Your answer with cited sources will appear here.</p>
+        </div>
+      `;
+      hideStatus();
+      query.focus();
+    }
+
+    // Show status message
+    function showStatus(message, type = 'loading') {
+      status.className = `status active ${type}`;
+      status.innerHTML = type === 'loading'
+        ? `<span class="spinner"></span>${message}`
+        : message;
+    }
+
+    // Hide status message
+    function hideStatus() {
+      status.className = 'status';
+    }
+
+    // Simple Markdown parser for structured legal answer
+    function formatAnswer(markdownText) {
+      if (!markdownText) return '';
+
+      let html = markdownText;
+
+      // Replace headers
+      html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+
+      // Bold text
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // Italic text
+      html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+      // Process line breaks and paragraphs
+      const paragraphs = html.split(/\n\s*\n/);
+      return paragraphs.map(p => {
+        p = p.trim();
+        if (p.startsWith('<h1') || p.startsWith('<h2') || p.startsWith('<h3')) {
+          return p;
+        }
+        // Handle list items
+        if (p.includes('- ')) {
+          const items = p.split('\n').map(line => {
+            if (line.trim().startsWith('- ')) {
+              return `<li>${line.trim().substring(2)}</li>`;
+            }
+            return line;
+          }).join('');
+          return `<ul>${items}</ul>`;
+        }
+        return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+      }).join('\n');
+    }
+
+    // Render results
+    function renderResults(data) {
+      const formattedAnswer = formatAnswer(data.answer);
+
+      const answerHtml = `
+        <div class="fade-in">
+          <div class="results-header">
+            <h2 class="results-title">Answer</h2>
+            <div class="results-meta">${data.sources.length} sources cited</div>
+          </div>
+
+          <div class="answer-box">
+            <div class="answer-label">📋 Structured Legal Analysis</div>
+            <div id="answer">${formattedAnswer}</div>
+          </div>
+
+          ${data.sources && data.sources.length > 0 ? `
+            <div class="sources-section">
+              <h3 class="sources-title">📚 Cited Sources</h3>
+              ${data.sources.map((source, index) => `
+                <div class="source-card">
+                  <div class="source-header">
+                    <div class="source-name">${source.case_name || 'Unknown Case'}</div>
+                    <div class="source-score">Score: ${source.score.toFixed(3)}</div>
+                  </div>
+                  <div class="source-meta"><strong>Citation:</strong> ${source.citation || 'N/A'}</div>
+                  <div class="source-meta"><strong>Page:</strong> ${source.page || 'N/A'}</div>
+                  <div class="source-meta"><strong>Document ID:</strong> ${source.document_id}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      resultsContainer.innerHTML = answerHtml;
+    }
+
+    // Handle form submission with streaming
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const queryText = query.value.trim();
+      if (!queryText) return;
+
+      submitBtn.disabled = true;
+      showStatus('Retrieving relevant legal documents...', 'loading');
+
+      // Show thinking container
+      resultsContainer.innerHTML = `
+        <div class="fade-in">
+          <div class="results-header">
+            <h2 class="results-title">🤔 AI Thinking Process</h2>
+          </div>
+          <div class="answer-box" style="background: #f5f9ff;">
+            <div id="thinking-container" style="font-family: monospace; font-size: 0.9rem; line-height: 1.6; color: #424242;">
+              <div style="color: #1565c0; font-weight: bold;">⚡ Analyzing sources...</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(`${apiBase}/api/ask-stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: queryText })
+        });
+
+        if (!response.ok) {
+          throw new Error('Request failed');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let thinkingText = '';
+        let responseText = '';
+        let sources = [];
+        let thinkingPoints = [];
+        let lastPoint = '';
+
+        const thinkingContainer = document.getElementById('thinking-container');
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop(); // Keep incomplete line in buffer
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+
+            try {
+              const data = JSON.parse(line);
+
+              if (data.type === 'sources') {
+                sources = data.sources;
+                showStatus('Generating legal analysis...', 'loading');
+              } else if (data.type === 'thinking') {
+                thinkingText += data.content;
+
+                // Extract bullet points from thinking
+                const sentences = thinkingText.split(/[.!?]\s+/);
+                const newSentence = sentences[sentences.length - 2]; // Get complete sentence
+
+                if (newSentence && newSentence.length > 20 && newSentence !== lastPoint) {
+                  lastPoint = newSentence;
+                  thinkingPoints.push(newSentence);
+
+                  // Update thinking display with bullet points
+                  thinkingContainer.innerHTML = '<div style="color: #1565c0; font-weight: bold; margin-bottom: 1rem;">⚡ AI Reasoning:</div>' +
+                    thinkingPoints.slice(-8).map(point =>
+                      `<div style="margin-bottom: 0.5rem; padding-left: 1rem; border-left: 3px solid #90caf9;">• ${point.trim()}...</div>`
+                    ).join('');
+                }
+              } else if (data.type === 'response') {
+                responseText += data.content;
+              } else if (data.type === 'done') {
+                // Use thinking text if no response
+                const finalText = responseText || thinkingText;
+                renderResults({ answer: finalText, sources: sources, query: queryText });
+                showStatus(`✓ Analysis complete with ${sources.length} sources cited`, 'success');
+                setTimeout(hideStatus, 5000);
+              } else if (data.error) {
+                throw new Error(data.error);
+              }
+            } catch (e) {
+              console.error('Parse error:', e);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        resultsContainer.innerHTML = `
+          <div class="answer-box" style="border-left-color: var(--error-color);">
+            <div class="answer-label" style="color: var(--error-color);">❌ Error</div>
+            <div id="answer">Failed to fetch answer: ${error.message}</div>
+          </div>
+        `;
+        showStatus('Request failed', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    // Enter key to submit
+    query.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.dispatchEvent(new Event('submit'));
+      }
+    });
+  </script>
+</body>
+</html>
